@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>영단어 강제 알람 퀴즈</title>
+<style>
+  body { font-family: sans-serif; text-align: center; margin-top: 50px; background: #f0f0f0; }
+  h1 { color: #333; }
+  button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+  #quiz-modal { 
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: #fff; padding: 30px; border: 2px solid #333; display: none;
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+  }
+  #quiz-modal input { padding: 5px; font-size: 16px; width: 200px; }
+</style>
+</head>
+<body>
+<h1>영단어 강제 알람 퀴즈</h1>
+<button id="start">알람 시작</button>
+
+<div id="quiz-modal">
+  <p id="quiz-word"></p>
+  <input type="text" id="answer" placeholder="뜻을 입력하세요">
+  <button id="submit">제출</button>
+</div>
+
+<script>
+const words = [
+  {eng: "apple", kor: "사과"},
+  {eng: "banana", kor: "바나나"},
+  {eng: "cherry", kor: "체리"},
+  {eng: "dog", kor: "개"},
+  {eng: "cat", kor: "고양이"}
+];
+
+const startBtn = document.getElementById("start");
+const modal = document.getElementById("quiz-modal");
+const quizWord = document.getElementById("quiz-word");
+const answerInput = document.getElementById("answer");
+const submitBtn = document.getElementById("submit");
+
+let currentWord = null;
+
+// 알림 권한 요청
+if (Notification.permission !== "granted") {
+  Notification.requestPermission();
+}
+
+// 랜덤 단어 선택
+function getRandomWord() {
+  return words[Math.floor(Math.random() * words.length)];
+}
+
+// 퀴즈 표시
+function showQuiz(wordObj) {
+  currentWord = wordObj;
+  quizWord.textContent = `영어 단어: ${wordObj.eng}`;
+  answerInput.value = "";
+  modal.style.display = "block";
+  answerInput.focus();
+}
+
+// 알람 및 퀴즈 트리거
+function triggerAlarm() {
+  const wordObj = getRandomWord();
+  // 브라우저 알림
+  if (Notification.permission === "granted") {
+    new Notification("영단어 알람!", {body: `오늘의 단어: ${wordObj.eng}`});
+  }
+  // 모달로 퀴즈
+  showQuiz(wordObj);
+}
+
+// 정답 확인
+submitBtn.addEventListener("click", () => {
+  const userAnswer = answerInput.value.trim();
+  if (userAnswer === currentWord.kor) {
+    alert("정답! 🎉");
+    modal.style.display = "none";
+  } else {
+    alert("틀렸습니다. 다시 시도하세요!");
+    answerInput.value = "";
+    answerInput.focus();
+  }
+});
+
+// 시작 버튼
+startBtn.addEventListener("click", () => {
+  triggerAlarm();
+  // 1시간마다 자동 알람 (테스트 시 1분 = 60000)
+  setInterval(triggerAlarm, 3600000); 
+});
+</script>
+</body>
+</html>
